@@ -16,7 +16,8 @@ gloscope(
   KNN_params = NULL,
   BPPARAM = BiocParallel::SerialParam(),
   prefit_density = NULL,
-  return_density = FALSE
+  return_density = FALSE,
+  shared_draws = TRUE
 )
 }
 \arguments{
@@ -31,19 +32,21 @@ must match the number of rows in `embedding_matrix`}
 \item{dist_metric}{distance metric to calculate the distance. One of
 c("KL","JS")}
 
-\item{r}{number of Monte Carlo simulations to generate}
+\item{r}{number of Monte Carlo draws from each sample's fitted GMM (see
+`shared_draws`).}
 
 \item{num_components}{a vector of integers for the number of components to
 fit GMMs to, default is c(5,10,15,20)}
 
 \item{k}{number of nearest neighbours for KNN density estimation, default k =
-50.}
+50. Samples with k or fewer cells are left out (their divergences are NA).}
 
 \item{GMM_params}{optional mclust parameters, default is to restrict the fit
 model to only VVE}
 
 \item{KNN_params}{optional arguments for either `FNN:KL.dist` (KL) or
-`RANN::nn2` (JS), default is NULL}
+`RANN::nn2` (JS), default is NULL. `k` is set by the `k` argument, not
+here.}
 
 \item{BPPARAM}{BiocParallel parameters, default is running in serial. Set
 random seed with `RNGseed` argument}
@@ -53,6 +56,14 @@ each sample, default is NULL}
 
 \item{return_density}{return the GMM parameter list or not (if applicable),
 default is FALSE}
+
+\item{shared_draws}{(GMM only) If TRUE (default), each sample's `r` Monte
+Carlo draws are made once and used for every pair that includes that
+sample, which is about twice as fast. Each pair's estimate has the same
+distribution either way, but with shared draws the Monte Carlo errors of
+pairs that share a sample are correlated. If FALSE, new draws are made for
+each pair, so the Monte Carlo errors of different pairs are independent.
+Ignored for KNN, which has no Monte Carlo step.}
 }
 \value{
 A matrix containing the pairwise divergence or distance between all

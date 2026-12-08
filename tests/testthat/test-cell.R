@@ -5,7 +5,7 @@ test_that("gloscope warnings for small cell counts", {
 		regexp="The number of cells in the embedding matrix does not match the number of sample labels.",fixed=TRUE)
 	sample_size_warnings <- capture_warnings(na_div_matrix <- gloscope(undersized_data_subset,undersized_metadata$sample_id,dens="KNN"))
 	expect_match(sample_size_warnings,"^The following samples have fewer than 500 cells.*",all = FALSE)
-	expect_match(sample_size_warnings,"^The following samples have fewer than the minimum of 50 cells*",all = FALSE)
+	expect_match(sample_size_warnings,"^The following samples have fewer than the minimum of 51 cells*",all = FALSE)
 	# confirm the NA divergences are added last for samples with less than k cells
 	expect_equal(unname(colnames(na_div_matrix))[4],c("CV0234"))
 	expect_equal(unname(rownames(na_div_matrix))[4],c("CV0234"))
@@ -51,7 +51,16 @@ test_that("gloscope works with GMM",{
   #test dimensions
   expect_equal(dim(temp_gmm),c(4,4))
   #test distances the same as in the past
-  gmm_expected_answer<-round(c(14.220048,13.089617,18.073184,10.097857,11.156613,10.425697),6) #answer got the first time
+  # Previous answers (the fitted GMMs are the same; the Monte Carlo draws
+  # differ):
+  # - with new draws for every pair and component proportions taken from the
+  #   cells assigned to each component:
+  #   c(14.220048,13.089617,18.073184,10.097857,11.156613,10.425697)
+  # - with new draws for every pair and the fitted proportions
+  #   (`parameters$pro`):
+  #   c(14.205047,13.123868,18.103673,10.104318,11.291259,10.463102)
+  # The Monte Carlo SD of these values is about 0.07-0.4 (r = 10000).
+  gmm_expected_answer<-round(c(14.181065,12.501903,17.981688,10.069847,11.378065,10.504787),6)
   expect_equal(round(temp_gmm[upper.tri(temp_gmm)],6),gmm_expected_answer)
   #test diag zero
   expect_equal(unname(diag(temp_gmm)),rep(0,4))
@@ -117,7 +126,9 @@ test_that("JS divergences are properly implemented",{
   df_list_1 <- list(s1,s2)
   
   #check KNN
-  js_knn_1_expected <- 0.17
+  # Was 0.17 when each cell counted as its own nearest neighbour in its own
+  # sample (so the within-sample distance was to the (k-1)-th other cell).
+  js_knn_1_expected <- 0.16
   expect_silent(mod_list_knn_1 <- .calc_dens(df_list_1, dens="KNN"))
   expect_silent(js_knn_1 <- .calc_JS (mod_list_knn_1, df_list_1, 1, 2,
     dens = "KNN", KNN_params = list(k=50)))
@@ -202,11 +213,13 @@ test_that("Divergences are properly computed with GloScope inputs and KNN",{
   w_div_kl_expected <- 1.52
   w_div_kl <- .calc_kl(knn_density_list, embeddings_list, w[1], w[2],
     dens = "KNN", KNN_params = list(k = 50))
-  w_div_js_expected <- 0.04
+  # Was 0.04 when each cell counted as its own nearest neighbour in its own
+  # sample.
+  w_div_js_expected <- 0.015
   w_div_js <- .calc_JS(knn_density_list, embeddings_list, w[1], w[2], 
     dens = "KNN", KNN_params = list(k = 50))
   expect_equal(round(w_div_kl,2),w_div_kl_expected)
-  expect_equal(round(w_div_js,2),w_div_js_expected)
+  expect_equal(round(w_div_js,3),w_div_js_expected)
 })
 
 
@@ -219,7 +232,10 @@ test_that("Divergences are properly computed with GloScope inputs and GMM",{
   sample_pairs <- utils::combn(unique(sample_ids), 2)
   patient_pair_list <- lapply(seq_len(ncol(sample_pairs)), function(i) sample_pairs[,i])
   w <- as.character(patient_pair_list[[2]]) # pick one unit
-  w_div_kl_expected <- 5.06
+  # Was 5.06 before `.sample_mclust` drew components with the fitted mixing
+  # proportions (`parameters$pro`) instead of the proportions of cells
+  # assigned to each component.
+  w_div_kl_expected <- 5.05
   set.seed(2)
   w_div_kl <- .calc_kl(gmm_density_list, embeddings_list, w[1], w[2], dens = "GMM")
   w_div_js_expected <- 0.50

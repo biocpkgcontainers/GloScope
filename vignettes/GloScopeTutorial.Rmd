@@ -148,7 +148,7 @@ knn_divergence_alt <- gloscope(embedding_matrix, sample_ids,
 
 ## More on the divergence method
 
-The default divergence for `GloScope` is the symmetric KL divergence, but the Jensen-Shannon divergence is also implemented. This can be controlled by setting the argument `dist_metric="KL"` or `dist_metric="JS"`, respectively. One beneficial property of the Jensen-Shannon divergence is that its square root is a proper distance metric. Note that `gloscope` returns a matrix of untransformed divergences, and the user must take the square root of matrix entries themselves if this is desired.
+The default divergence for `GloScope` is the symmetric KL divergence, but the Jensen-Shannon divergence is also implemented. This can be controlled by setting the argument `dist_metric="KL"` or `dist_metric="JS"`, respectively. One beneficial property of the Jensen-Shannon divergence is that its square root is a proper distance metric. Note that `gloscope` returns a matrix of untransformed divergences, and the user must take the square root of matrix entries themselves if this is desired. We recommend the Jensen-Shannon divergence only with GMM density estimation: its $k$-nearest neighbours estimate (`dens="KNN", dist_metric="JS"`) is unreliable and is largely included for completeness and internal evaluation. For the typical number of cells seen per patient (2,000-5,000) it can be strongly biased downward, even negative for clearly different samples, and `gloscope` gives a warning if it is requested.
 
 
 # Visualization

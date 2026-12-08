@@ -5,10 +5,17 @@
 #'   compute a Monte Carlo approximation of the symmetric KL divergence between
 #'   sample pairs.
 #'
-#' @param mclust_mod An `mclustDensity` object of a sample's estimated density
-#' @param r Number of Monte Carolosimulations to generate, default = 10000.
-#' @return A matrix contains the symmetrised KL divergence value calculated for
-#'   each pair of samples.
+#'   Components are drawn with the fitted mixing proportions
+#'   (`parameters$pro`), so the draws come from the same density that is
+#'   evaluated by `.gmm_logdens`. (Earlier versions used the proportions of
+#'   cells assigned to each component. That also drew from the wrong
+#'   components when some component had no cells assigned to it, because
+#'   `table()` then dropped it and shifted the component indices.)
+#'
+#' @param mclust_mod A `densityMclust` object of a sample's estimated density,
+#'   or the reduced version from `.gmm_light`
+#' @param r Number of Monte Carlo simulations to generate, default = 10000.
+#' @return A matrix with `r` rows of draws from the fitted GMM.
 #'
 #' @importFrom stats rmultinom
 #' @importFrom mvnfast rmvn
@@ -16,7 +23,9 @@
 
 # Helper function to sample from a fit `mclust` GMM
 .sample_mclust <- function(mclust_mod, r){
-    p <- table(mclust_mod$classification)/mclust_mod$n
+    G <- ncol(as.matrix(mclust_mod$parameters$mean))
+    p <- mclust_mod$parameters$pro[seq_len(G)]
+    p <- p/sum(p)
     z <- stats::rmultinom(1, size = r, prob = p)[,1]
     non_zero <- which(z!=0) # clusters with zero samples raise a sampling error
     samples <- lapply(non_zero, function(i){

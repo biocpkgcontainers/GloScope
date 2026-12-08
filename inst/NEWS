@@ -1,3 +1,44 @@
+Version 2.5.1 (2026-12-08)
+====================================
+- Faster GMM fitting: each sample's GMM is fit with mclust's own functions in
+  the same way as `mclust::densityMclust`, but without the second EM fit of the
+  chosen model that `densityMclust` (through `summary.mclustBIC`) runs. The
+  fitted models are identical to those from `densityMclust`.
+- Faster KNN divergences: the within-sample nearest neighbour terms are
+  computed once per sample instead of once per pair of samples. Results are
+  unchanged.
+- Less data sent to parallel workers: the pairwise divergence step receives
+  only the GMM parameters (not the data and per-cell results stored in each
+  `densityMclust` object), and worker functions no longer carry the whole
+  `gloscope` environment.
+- Faster GMM divergences (about 2x): each sample's `r` Monte Carlo draws are
+  made once and used for every pair that includes that sample, instead of new
+  draws for every pair. Each pairwise estimate has the same distribution as
+  before, but Monte Carlo errors of pairs that share a sample are now
+  correlated, so values differ from earlier versions by Monte Carlo noise.
+  Draws are made in one parallel task per sample, so results with a given
+  `RNGseed` do not depend on the number of workers. The new argument
+  `shared_draws = FALSE` keeps the previous behaviour (new draws for each
+  pair, so the errors of different pairs are independent).
+- Bug fix (changes GMM divergence values slightly): Monte Carlo draws from a
+  fitted GMM now use the fitted mixing proportions (`parameters$pro`) rather
+  than the proportion of cells assigned to each component. Previously, if a
+  component had no cells assigned to it, draws were also taken from the wrong
+  components.
+- Bug fix: `gloscope(..., dens = "KNN", dist_metric = "JS")` ignored `k`
+  and, with the default `KNN_params = NULL`, returned a matrix of zeros. `k`
+  is now used, as for KL.
+- KNN JS: a cell is no longer counted as its own nearest neighbour within its
+  own sample, so the within-sample distance is to the k-th other cell (as in
+  the formula, and as for KNN KL). This changes KNN JS values.
+- `gloscope` now warns that KNN JS is unreliable and is largely included for
+  completeness and internal evaluation: for the typical number of cells seen
+  per patient (2,000-5,000) it can be strongly biased downward, even negative
+  for clearly different samples. The warning suggests GMM with JS instead.
+- With `dens = "KNN"`, samples need at least `k + 1` cells (previously `k`);
+  a sample with exactly `k` cells does not have `k` neighbours for each cell
+  (for KL this gave NA divergences without a warning).
+
 Version 2.1.1 (2025-09-27)
 ====================================
 - Fix so handles if no column names which was creating error with latest version of `mclust`

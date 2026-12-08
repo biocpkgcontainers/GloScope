@@ -25,7 +25,6 @@
 #'
 #' @importFrom BiocParallel bplapply
 #' @importFrom BiocParallel bpparam
-#' @importFrom mclust densityMclust
 #' @noRd
 .calc_dens <- function(df_list, dens = c("GMM","KNN"), k, num_components,
                        GMM_params, BPPARAM){
@@ -49,16 +48,29 @@
     #   mat
     # })
     
-    mod_list <- BiocParallel::bplapply(df_list, function(z){
-      GMM_params$data <- z
-      GMM_params$G <- get_gmm_num_components_vec(nrow(z),num_components)
-      fit_model <- do.call(mclust::densityMclust,GMM_params)
-      return(fit_model)
-    }, BPPARAM=BPPARAM)
+    # `.fit_one_sample` is defined at the top level (not as a closure here)
+    # so that parallel workers are not sent this function's environment,
+    # which holds every sample's data.
+    mod_list <- BiocParallel::bplapply(df_list, .fit_one_sample,
+      num_components = num_components, GMM_params = GMM_params,
+      BPPARAM=BPPARAM)
   }else if(dens == "KNN"){
     # The KNN algorithm takes the embedding coordinates as input and does not require density estimation
     mod_list <- df_list
   }
   
   return(mod_list)
+}
+
+#' @title Fit the GMM density of one sample
+#' @description Worker function for `.calc_dens`: fits a GMM with
+#'   `.fit_density_mclust` (equivalent to `mclust::densityMclust`).
+#' @param z matrix of one sample's embedding (cells in rows)
+#' @param num_components the user's requested vector of components
+#' @param GMM_params further arguments for `mclust::densityMclust`
+#' @return a `densityMclust` object
+#' @noRd
+.fit_one_sample <- function(z, num_components, GMM_params){
+  .fit_density_mclust(z, G = get_gmm_num_components_vec(nrow(z), num_components),
+                      GMM_params = GMM_params)
 }

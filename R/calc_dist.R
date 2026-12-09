@@ -40,24 +40,29 @@
     if(dens == "KNN"){
         # `k` is used for both KL and JS
         if (typeof(KNN_params) == "list" & "k" %in% names(KNN_params)){
-            stop("k cannot be specified in `KNN_params`. This is specified by `k` instead.")
+            stop("k cannot be specified in `KNN_params`. ",
+                "This is specified by `k` instead.")
         }
-        KNN_params <- c(list(k=k),KNN_params)
+        KNN_params <- c(list(k = k), KNN_params)
     }
     if(dist_metric == "KL"){
         if(dens == "KNN"){
-            mydist <- .calc_kl(mod_list = mod_list, df_list = df_list, sample1 = s1, sample2 = s2,
-                dens = dens, KNN_params = KNN_params, knn_within = knn_within)
+            mydist <- .calc_kl(mod_list = mod_list, df_list = df_list,
+                sample1 = s1, sample2 = s2, dens = dens,
+                KNN_params = KNN_params, knn_within = knn_within)
         } else{
             # symmeterize by hand
-            mydist <- .calc_kl(mod_list = mod_list, df_list = df_list, sample1 = s1, sample2 = s2,
-                dens = dens, r = r, varapp = varapp, epapp = epapp, ep = ep) +
-                .calc_kl(mod_list = mod_list, df_list = df_list, sample1 = s2, sample2 = s1,
-                    dens = dens, r = r, varapp = varapp, epapp = epapp, ep = ep)
+            mydist <- .calc_kl(mod_list = mod_list, df_list = df_list,
+                sample1 = s1, sample2 = s2, dens = dens, r = r,
+                varapp = varapp, epapp = epapp, ep = ep) +
+                .calc_kl(mod_list = mod_list, df_list = df_list,
+                    sample1 = s2, sample2 = s1, dens = dens, r = r,
+                    varapp = varapp, epapp = epapp, ep = ep)
         }
     }  else if(dist_metric == "JS"){
-        mydist <- .calc_JS(mod_list = mod_list, df_list = df_list, sample1 = s1, sample2 = s2,
-            dens = dens, r = r, KNN_params = KNN_params, knn_within = knn_within)
+        mydist <- .calc_JS(mod_list = mod_list, df_list = df_list,
+            sample1 = s1, sample2 = s2, dens = dens, r = r,
+            KNN_params = KNN_params, knn_within = knn_within)
     }
 
     return(mydist)
@@ -124,8 +129,10 @@
         X <- as.matrix(mod_list[[sample1]])
         Y <- as.matrix(mod_list[[sample2]])
         if(is.null(knn_within)){
-            within_X <- .knn_within(X, dist_metric = "KL", KNN_params = KNN_params)
-            within_Y <- .knn_within(Y, dist_metric = "KL", KNN_params = KNN_params)
+            within_X <- .knn_within(X, dist_metric = "KL",
+                KNN_params = KNN_params)
+            within_Y <- .knn_within(Y, dist_metric = "KL",
+                KNN_params = KNN_params)
         } else {
             within_X <- knn_within[[sample1]]
             within_Y <- knn_within[[sample2]]
@@ -180,8 +187,10 @@
         # for KNN, `mod_list` holds the same embeddings as `df_list`
         if(is.null(df_list)) df_list <- mod_list
         if(is.null(knn_within)){
-            knn1_1 <- .knn_within(df_list[[sample1]], dist_metric = "JS", KNN_params = KNN_params)
-            knn2_2 <- .knn_within(df_list[[sample2]], dist_metric = "JS", KNN_params = KNN_params)
+            knn1_1 <- .knn_within(df_list[[sample1]], dist_metric = "JS",
+                KNN_params = KNN_params)
+            knn2_2 <- .knn_within(df_list[[sample2]], dist_metric = "JS",
+                KNN_params = KNN_params)
         } else {
             knn1_1 <- knn_within[[sample1]]
             knn2_2 <- knn_within[[sample2]]
@@ -214,7 +223,7 @@
     d <- mclust_mod$d
     if(is.null(d)) d <- ncol(mclust_mod$data)
     list(modelName = mclust_mod$modelName, d = d, G = mclust_mod$G,
-         parameters = mclust_mod$parameters)
+        parameters = mclust_mod$parameters)
 }
 
 #' @title Log-density of a fitted GMM at new points
@@ -235,7 +244,7 @@
     if(is.null(d)) d <- ncol(mclust_mod$data)
     if(d != ncol(newdata)) stop("newdata must match ncol of object data")
     mclust::dens(data = newdata, modelName = mclust_mod$modelName,
-                 parameters = mclust_mod$parameters, logarithm = TRUE)
+        parameters = mclust_mod$parameters, logarithm = TRUE)
 }
 
 #' @title Within-sample nearest neighbour terms for KNN divergences
@@ -268,7 +277,8 @@
         # distance to the k-th *other* cell. This matches the (n - 1) in the
         # JS formula and how `FNN::knn.dist` treats the KL case.
         KNN_params$k <- KNN_params$k + 1
-        return(.knn_query(list(X), query = 1, input = 1, KNN_params = KNN_params))
+        return(.knn_query(list(X), query = 1, input = 1,
+            KNN_params = KNN_params))
     }
 }
 

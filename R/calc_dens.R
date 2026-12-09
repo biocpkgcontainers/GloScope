@@ -71,6 +71,6 @@
 #' @return a `densityMclust` object
 #' @noRd
 .fit_one_sample <- function(z, num_components, GMM_params){
-  .fit_density_mclust(z, G = get_gmm_num_components_vec(nrow(z), num_components),
-                      GMM_params = GMM_params)
+    G <- get_gmm_num_components_vec(nrow(z), num_components)
+    .fit_density_mclust(z, G = G, GMM_params = GMM_params)
 }

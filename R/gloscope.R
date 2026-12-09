@@ -183,7 +183,7 @@ gloscope <- function(embedding_matrix, cell_sample_ids,
         missing_fit <- setdiff(unique_sample_ids, names(mod_list))
         if(length(missing_fit) > 0){
             stop("No fitted density for samples: ",
-                 paste(missing_fit, collapse = ", "))
+                paste(missing_fit, collapse = ", "))
         }
         dist_mod_list <- lapply(mod_list[unique_sample_ids], .gmm_light)
     } else {
@@ -191,7 +191,8 @@ gloscope <- function(embedding_matrix, cell_sample_ids,
         # The within-sample nearest neighbour terms depend on only one sample,
         # so compute them once per sample rather than once per pair.
         if (typeof(KNN_params) == "list" & "k" %in% names(KNN_params)){
-            stop("k cannot be specified in `KNN_params`. This is specified by `k` instead.")
+            stop("k cannot be specified in `KNN_params`. ",
+                "This is specified by `k` instead.")
         }
         within_params <- c(list(k = k), KNN_params)
         knn_within <- BiocParallel::bplapply(dist_mod_list, .knn_within,
@@ -213,15 +214,16 @@ gloscope <- function(embedding_matrix, cell_sample_ids,
         one_way <- one_way[unique_sample_ids, unique_sample_ids, drop = FALSE]
         divergence_matrix <- one_way + t(one_way)
         if(dist_metric == "JS") divergence_matrix <- divergence_matrix/2
-        dimnames(divergence_matrix) <- list(unique_sample_ids, unique_sample_ids)
+        dimnames(divergence_matrix) <- list(unique_sample_ids,
+            unique_sample_ids)
     } else {
         # KNN, or GMM with `shared_draws = FALSE` (new Monte Carlo draws for
         # each pair): one task per pair of samples
         sample_pairs <- utils::combn(unique_sample_ids, 2)
         # Convert patient pairs to a list for BiocParallel::bplapply
         patient_pair_list <- lapply(seq_len(ncol(sample_pairs)), function(i) sample_pairs[,i])
-        divergence_list <- BiocParallel::bplapply(patient_pair_list, .calc_dist_pair,
-            mod_list = dist_mod_list, df_list = NULL, dist_metric = dist_metric,
+        divergence_list <- BiocParallel::bplapply(patient_pair_list,
+            .calc_dist_pair, mod_list = dist_mod_list, df_list = NULL, dist_metric = dist_metric,
             dens = dens, r = r, k = k, KNN_params = KNN_params,
             varapp = FALSE, epapp = FALSE, ep = NA, knn_within = knn_within,
             BPPARAM = BPPARAM)

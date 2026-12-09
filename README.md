@@ -1,9 +1,9 @@
 # GloScope Package
 
-This repository implements the `GloScope` methodology for sample-level analysis of scRNA-Seq data. The details of this methodology can be found in the following pre-print:
+This repository implements the `GloScope` methodology for sample-level analysis of scRNA-Seq data. The details of this methodology can be found in the following paper:
 
-[H. Wang, W. Torous, B. Gong, E. Purdom (2023).
-Visualizing scRNA-Seq Data at Population Scale with GloScope. bioRxiv.](https://doi.org/10.1101/2023.05.29.542786)
+[H. Wang, W. Torous, B. Gong, E. Purdom (2024).
+Visualizing scRNA-Seq Data at Population Scale with GloScope. Genome Biology 25, 259.](https://doi.org/10.1186/s13059-024-03398-1)
 
 A vignette demonstrating the basic usage of this package can be found in the [vignettes folder](https://github.com/epurdom/GloScope/tree/main/vignettes) of this repository.
 

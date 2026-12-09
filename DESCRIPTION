@@ -3,7 +3,8 @@ Type: Package
 Title: Population-level Representation on scRNA-Seq data
 Version: 2.5.1
 Authors@R: c(
-  person("Elizabeth", "Purdom", email = "epurdom@stat.berkeley.edu", role = c("aut","cre")),
+  person("Elizabeth", "Purdom", email = "epurdom@stat.berkeley.edu", role = c("aut","cre"),
+            comment = c(ORCID="0000-0001-9455-7990")),
   person("William", "Torous", email = "wtorous@berkeley.edu",
             role = c("aut"),
 	    comment = c(ORCID="0000-0001-5668-5510")),

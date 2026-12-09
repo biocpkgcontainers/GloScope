@@ -88,8 +88,6 @@ getMetrics <- function(dist_mat, metadata_df, metrics=c("anosim","adonis2","silh
                         permutations=100) {
   metrics<-match.arg(metrics,several.ok = TRUE)
   if(any(!c(sample_id,group_vars) %in% names(metadata_df))) stop("sample_id or group_vars does not define a variable in metadata_df")
-  # test that at least 2 levels of each factor
-  testnlevels<-vapply(group_vars,function(x){nlevels(factor(x))>1},logical(1))
   # turn into dist for methods; align order using labels
   m <- .as_full_matrix(dist_mat)
   labs <- rownames(m)

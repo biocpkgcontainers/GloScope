@@ -40,7 +40,8 @@ gloscopeProp <- function(cell_sample_ids, cell_type_ids,
     if(sum(clusprop==0)>0 & ep == 0){
       warning("There are cell-types in some samples having 0 counts! You may get invalid results with this distance type. Please consider setting ep>0, e.g 0.5.")
     }else if (sum(clusprop==0)>0 & ep != 0){
-      message(paste0("There are cell-types in some samples having 0 counts. An amount ", ep, " has been added to all counts."))
+      message("There are cell-types in some samples having 0 counts. ",
+        "An amount ", ep, " has been added to all counts.")
     }
     clusprop<- clusprop+ep
     

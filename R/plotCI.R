@@ -48,7 +48,8 @@ plotCI<-function(ci_df,color_by,group_by,dodge_width=.5){
     stop("names of ci_df must match the expected output of bootCI")
   whCols<-c("metric","distance","grouping")
   listCols<-paste(whCols,collapse=",")
-  whMulti<-sapply(ci_df[,whCols,drop=FALSE],function(x){nlevels(factor(x))>1})
+  whMulti<-vapply(ci_df[,whCols,drop=FALSE],function(x){nlevels(factor(x))>1},
+    logical(1))
   if(!missing(color_by)){
     if(!c(color_by) %in% whCols) stop("color_by must be one of: ",listCols)
     if(!color_by %in% whCols[whMulti]) stop("color_by must have more than one distinct value")
@@ -58,13 +59,13 @@ plotCI<-function(ci_df,color_by,group_by,dodge_width=.5){
     if(!group_by %in% whCols[whMulti]) stop("group_by must have more than one distinct value")
   }
   if(missing(group_by)){
-    pos="identity"
+    pos<-"identity"
     if(sum(whMulti)>0){
       ci_df$ConfInt <- apply(ci_df[,whCols][,whMulti,drop=FALSE],1,paste,collapse=":")
       ci_df$ConfInt <- factor(ci_df$ConfInt)
     }
     else{ci_df$ConfInt<-""}
-    group_by="ConfInt"
+    group_by<-"ConfInt"
     if(missing(color_by)){
       ggp <- ggplot(ci_df,
                     aes(x = .data[[group_by]], y = .data$statistic)

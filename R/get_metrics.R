@@ -89,7 +89,7 @@ getMetrics <- function(dist_mat, metadata_df, metrics=c("anosim","adonis2","silh
   metrics<-match.arg(metrics,several.ok = TRUE)
   if(any(!c(sample_id,group_vars) %in% names(metadata_df))) stop("sample_id or group_vars does not define a variable in metadata_df")
   # test that at least 2 levels of each factor
-  testnlevels<-sapply(group_vars,function(x){nlevels(factor(x))>1})
+  testnlevels<-vapply(group_vars,function(x){nlevels(factor(x))>1},logical(1))
   # turn into dist for methods; align order using labels
   m <- .as_full_matrix(dist_mat)
   labs <- rownames(m)
@@ -104,7 +104,7 @@ getMetrics <- function(dist_mat, metadata_df, metrics=c("anosim","adonis2","silh
       minperm=0, maxperm=2,nperm=0
     )
   }else{
-    permControl=permutations
+    permControl<-permutations
   }
   combinedData<-cbind(dist_mat,metadata_df)
   nsamples<-ncol(dist_mat)
@@ -132,14 +132,14 @@ getMetrics <- function(dist_mat, metadata_df, metrics=c("anosim","adonis2","silh
     if(nlevels(factor(metadata_df[,varname]))<2) return(NA)
     else{
       meansil<-function(data,ind){
-        dd<-data[,1:nsamples]
+        dd<-data[,seq_len(nsamples)]
         m<-data[,(nsamples+1):ncol(data)]
         fac<-factor(m[,varname])
         sil<-cluster::silhouette(as.integer(factor(fac)), dd)
         return(mean(sil[,"sil_width"]))
       }
       if(!permuteTest){
-        return(meansil(combinedData,ind=1:nsamples))
+        return(meansil(combinedData,ind=seq_len(nsamples)))
       }
       else{
         if(!inherits(permControl,"how")) permControl<-how(nperm=permControl)
@@ -164,7 +164,7 @@ getMetrics <- function(dist_mat, metadata_df, metrics=c("anosim","adonis2","silh
 
 .permGeneric<-function(data,nobs,statistic,control){
   ## generate randomisation distribution 
-  stat.obs<-statistic(data,ind=1:nobs)
+  stat.obs<-statistic(data,ind=seq_len(nobs))
   stat.permu<-numeric(length = control$nperm)
   for(i in seq_along(control$nperm)){
     ## return a permutation

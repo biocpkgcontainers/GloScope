@@ -26,7 +26,7 @@ bootGloscope<-function(dist_mat, metadata_df, metrics="anosim",sample_id, group_
   if(length(group_vars)>1) stop("group_vars must be single character value")
   if(length(metrics)>1) stop("metrics must be single character value")
   bootfun<-function(df,i){#x are ids
-    d<-df[,1:nsamples]
+    d<-df[,seq_len(nsamples)]
     m<-df[,(nsamples+1):ncol(df)]
     getMetrics(d[i,i], m[i,], metrics=metrics,sample_id=sample_id, 
                 group_vars=group_vars,checkData=FALSE, permuteTest=FALSE)$statistic
@@ -69,13 +69,13 @@ bootGloscope<-function(dist_mat, metadata_df, metrics="anosim",sample_id, group_
 #' @importFrom boot boot.ci
 #' @export
 bootCI<-function(dist_mat, metadata_df, metrics="anosim",sample_id, group_vars,R=1000,ci_type=c("perc","norm","basic", "stud",  "bca"),ci_conf=0.95,...){
-  ci_type=match.arg(ci_type)
+  ci_type<-match.arg(ci_type)
   if(length(ci_conf)!=1) stop("only single value of ci_conf is allowed")
   if(!inherits(dist_mat,"list")){
     dist_mat<-list(dist_mat)
   }
   if(inherits(dist_mat,"list") & is.null(names(dist_mat))){
-    names(dist_mat)<-paste("Distance",1:length(dist_mat),sep="")
+    names(dist_mat)<-paste("Distance",seq_along(dist_mat),sep="")
   }
   if(length(ci_type)!=1) stop("only a single type of confidence interval can be done with this wrapper function")
   comb<-expand.grid(distName=names(dist_mat),g=group_vars,m=metrics)

@@ -37,8 +37,14 @@
     # `mclust::densityMclust()` expects column names when invoked through
     # `do.call()` (required for R >= 4.5, otherwise it errors while assigning
     # dimnames).  
-    hasNoNames<-sapply(df_list,function(x){is.null(colnames(x))})
-    if(any(hasNoNames)) stop("df_list must be list of matrices with columnnames for fitting the GMM density. The function gloscope has a check for this, so if you are getting this error you are calling `.calc_dens` directy. `.calc_dens` is not intended as a user-facing function.")
+    hasNoNames <- vapply(df_list, function(x){is.null(colnames(x))},
+        logical(1))
+    if(any(hasNoNames)){
+        stop("df_list must be a list of matrices with column names for ",
+            "fitting the GMM density. `gloscope` checks for this, so this ",
+            "means `.calc_dens` was called directly; it is not intended ",
+            "as a user-facing function.")
+    }
     # Normalise the matrices once up front to avoid repeatedly
     # copying large objects inside the parallel loop.
     # df_list <- lapply(df_list, function(mat){

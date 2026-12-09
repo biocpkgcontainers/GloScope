@@ -83,7 +83,7 @@ bootCI<-function(dist_mat, metadata_df, metrics="anosim",sample_id, group_vars,R
     distName<-as.character(distName)
     g<-as.character(g)
     m<-as.character(m)
-    out<-bootGloscope(dist_mat[[distName]],metadata_df,sample_id, metrics=m,group_vars=g,...)
+    out<-bootGloscope(dist_mat[[distName]],metadata_df,sample_id, metrics=m,group_vars=g,R=R,...)
     out.ci<-boot.ci(out,type=ci_type,conf=ci_conf)
     ci_type<-match.arg(ci_type,names(out.ci)) #make sure have the full name
     nCols<-ncol(out.ci[[ci_type]])

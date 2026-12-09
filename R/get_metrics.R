@@ -130,9 +130,10 @@ getMetrics <- function(dist_mat, metadata_df, metrics=c("anosim","adonis2","silh
     if(nlevels(factor(metadata_df[,varname]))<2) return(NA)
     else{
       meansil<-function(data,ind){
+        # ind permutes the sample labels; the distances stay in place
         dd<-data[,seq_len(nsamples)]
         m<-data[,(nsamples+1):ncol(data)]
-        fac<-factor(m[,varname])
+        fac<-factor(m[ind,varname])
         sil<-cluster::silhouette(as.integer(factor(fac)), dd)
         return(mean(sil[,"sil_width"]))
       }
@@ -164,7 +165,7 @@ getMetrics <- function(dist_mat, metadata_df, metrics=c("anosim","adonis2","silh
   ## generate randomisation distribution 
   stat.obs<-statistic(data,ind=seq_len(nobs))
   stat.permu<-numeric(length = control$nperm)
-  for(i in seq_along(control$nperm)){
+  for(i in seq_len(control$nperm)){
     ## return a permutation
     want <- permute::permute(i, nobs, control=control)
     ## calculate permute stat

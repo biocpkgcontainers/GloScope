@@ -17,6 +17,13 @@ Version 2.5.1 (2026-12-08)
 - Bug fix: With `dens = "KNN"`, samples need at least `k + 1` cells (previously `k`);
   a sample with exactly `k` cells does not have `k` neighbours for each cell
   (for KL this gave NA divergences without a warning).
+- Bug fix: `bootCI` ignored its argument `R` and always used 1000 bootstrap
+  replicates. `R` is now passed to `bootGloscope`.
+- Bug fix: the permutation test for the silhouette metric in `getMetrics`
+  (`permuteTest = TRUE`) did not permute the group labels and computed only one
+  permutation, so its p-value was always 2/(permutations + 1) whatever the data.
+  The labels are now permuted and all permutations are computed. The silhouette
+  statistic itself is unchanged.
 - Faster GMM fitting: each sample's GMM is fit with mclust's own functions in
   the same way as `mclust::densityMclust`, but without the second EM fit of the
   chosen model that `densityMclust` (through `summary.mclustBIC`) runs. The
